@@ -121,6 +121,8 @@ public_users.get('/author/:author', async function (req, res) {
 //         return res.status(200).json(books[isbn]);
 //     }
 // }
+// res.status(404).json({error: "Not Found"});
+// });
 
 public_users.get('/title/:title', async function (req, res) {
     try {
@@ -141,8 +143,7 @@ public_users.get('/title/:title', async function (req, res) {
     }
 });
 
-res.status(404).json({error: "Not Found"});
-});
+
 
 //  Get book review
 public_users.get('/review/:isbn',function (req, res) {
