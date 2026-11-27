@@ -8,10 +8,32 @@ const app = express();
 
 app.use(express.json());
 
-app.use("/customer",session({secret:"fingerprint_customer",resave: true, saveUninitialized: true}))
+app.use("/customer", session({secret:"fingerprint_customer",resave: true, saveUninitialized: true}))
 
 app.use("/customer/auth/*", function auth(req,res,next){
-//Write the authenication mechanism here
+    // Check whether the user has an access token in their session
+    const token = req.session.accessToken;
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Unauthorized: No access token found."
+        });
+    }
+
+    // Verify the access token
+    jwt.verify(token, "fingerprint_customer", (err, decoded) => {
+        if (err) {
+            return res.status(401).json({
+                message: "Unauthorized: Invalid access token."
+            });
+        }
+
+        // Store the decoded user information for later use
+        req.user = decoded;
+
+        // Allow the request to continue
+        next();
+    });
 });
  
 const PORT =5000;
